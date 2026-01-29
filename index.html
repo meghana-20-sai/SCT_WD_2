@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Stopwatch</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@400;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+            <i class="fas fa-moon"></i>
+        </button>
+        <header class="header">
+            <h1><i class="fas fa-stopwatch"></i> MODERN STOPWATCH</h1>
+            <p class="subtitle">Professional time tracking with advanced features and analytics</p>
+        </header>
+        <div class="dashboard">
+            <div class="left-panel">
+                <div class="stopwatch-card">
+                    <div class="time-mode">
+                        <button class="mode-btn active" id="modeHHMMSS">HH:MM:SS.mm</button>
+                        <button class="mode-btn" id="modeMMSSmm">MM:SS.mm</button>
+                        <button class="mode-btn" id="modeSeconds">Seconds</button>
+                    </div>
+                    <div class="time-display" id="timeDisplay">
+                        <span id="display">00:00:00.00</span>
+                        <div class="progress-ring">
+                            <svg width="200" height="200">
+                                <circle id="progressCircle" cx="100" cy="100" r="90" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="controls-grid">
+                        <button class="btn btn-primary" id="startBtn">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button class="btn btn-secondary" id="pauseBtn" disabled>
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button class="btn btn-success" id="lapBtn" disabled>
+                            <i class="fas fa-flag"></i> Lap
+                        </button>
+                        <button class="btn btn-danger" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button class="btn btn-info" id="splitBtn" disabled>
+                            <i class="fas fa-code-branch"></i> Split
+                        </button>
+                        <button class="btn btn-warning" id="countdownBtn">
+                            <i class="fas fa-hourglass-start"></i> Countdown
+                        </button>
+                        <button class="btn btn-purple" id="saveBtn" disabled>
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                        <button class="btn btn-teal" id="soundToggle">
+                            <i class="fas fa-volume-up"></i> Sound On
+                        </button>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-flag"></i></div>
+                            <div class="stat-value" id="lapCount">0</div>
+                            <div class="stat-label">Laps</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+                            <div class="stat-value" id="fastestLap">--:--</div>
+                            <div class="stat-label">Fastest</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="stat-value" id="slowestLap">--:--</div>
+                            <div class="stat-label">Slowest</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                            <div class="stat-value" id="avgLap">--:--</div>
+                            <div class="stat-label">Average</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                            <div class="stat-value" id="totalTime">00:00:00</div>
+                            <div class="stat-label">Total Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-running"></i></div>
+                            <div class="stat-value" id="currentSpeed">1.0x</div>
+                            <div class="stat-label">Speed</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-bar"></i> Performance Analytics
+                    </h2>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="laps-card">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-list-ol"></i> Lap Times
+                        </h2>
+                        <span class="lap-count-badge" id="lapCountBadge">0</span>
+                    </div>
+                    
+                    <div class="laps-container" id="lapsContainer">
+                        <div class="no-laps" id="noLapsMessage">
+                            <i class="fas fa-flag"></i>
+                            <p>No laps recorded yet. Click "Lap" to record time intervals.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-outline" id="exportBtn">
+                            <i class="fas fa-file-export"></i> Export CSV
+                        </button>
+                        <button class="btn btn-outline" id="clearLapsBtn">
+                            <i class="fas fa-trash"></i> Clear Laps
+                        </button>
+                    </div>
+                </div>
+                <div class="settings-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-cog"></i> Settings
+                    </h2>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <i class="fas fa-tachometer-alt"></i> Update Interval
+                            </label>
+                            <select class="setting-control" id="intervalSelect">
+                                <option value="10">10ms (High Precision)</option>
+                                <option value="50" selected>50ms (Balanced)</option>
+                                <option value="100">100ms (Performance)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <i class="fas fa-volume-up"></i> Sound Effects
+                            </label>
+                            <select class="setting-control" id="soundSelect">
+                                <option value="on" selected>On</option>
+                                <option value="off">Off</option>
+                            </select>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <i class="fas fa-hourglass"></i> Countdown Time
+                            </label>
+                            <input type="number" class="setting-control" id="countdownTime" min="1" max="3600" value="30" placeholder="Seconds">
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <i class="fas fa-palette"></i> Accent Color
+                            </label>
+                            <div class="color-picker">
+                                <button class="color-option active" data-color="#4f46e5" style="background-color: #4f46e5;"></button>
+                                <button class="color-option" data-color="#10b981" style="background-color: #10b981;"></button>
+                                <button class="color-option" data-color="#f59e0b" style="background-color: #f59e0b;"></button>
+                                <button class="color-option" data-color="#ef4444" style="background-color: #ef4444;"></button>
+                                <button class="color-option" data-color="#8b5cf6" style="background-color: #8b5cf6;"></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item full-width">
+                        <label class="setting-label">
+                            <i class="fas fa-keyboard"></i> Keyboard Shortcuts
+                        </label>
+                        <div class="shortcuts-list">
+                            <div class="shortcut-item">
+                                <span class="key">Space</span>
+                                <span>Start/Pause</span>
+                            </div>
+                            <div class="shortcut-item">
+                                <span class="key">L</span>
+                                <span>Record Lap</span>
+                            </div>
+                            <div class="shortcut-item">
+                                <span class="key">R</span>
+                                <span>Reset</span>
+                            </div>
+                            <div class="shortcut-item">
+                                <span class="key">S</span>
+                                <span>Split Time</span>
+                            </div>
+                            <div class="shortcut-item">
+                                <span class="key">C</span>
+                                <span>Countdown Mode</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="history-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-history"></i> Session History
+                    </h2>
+                    
+                    <div class="history-container" id="historyContainer">
+                        <div class="no-history" id="noHistoryMessage">
+                            <i class="fas fa-history"></i>
+                            <p>No session history yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3><i class="fas fa-stopwatch"></i> Modern Stopwatch</h3>
+                    <p>Professional time tracking application with advanced analytics</p>
+                </div>
+                <div class="footer-stats">
+                    <div class="footer-stat">
+                        <i class="fas fa-code"></i>
+                        <span>Built with HTML5, CSS3 & JavaScript</span>
+                    </div>
+                    <div class="footer-stat">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>Lightweight & Fast</span>
+                    </div>
+                    <div class="footer-stat">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Fully Responsive</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Modern Stopwatch. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
